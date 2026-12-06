@@ -1,0 +1,31 @@
+name: Safe Install & Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  safe-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Activates Socket Firewall (free, no API key needed)
+      - name: Enable Socket Firewall
+        uses: SocketDev/action@v1
+        with:
+          mode: firewall-free
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Blocks preinstall/postinstall scripts AND routes downloads through Socket Firewall
+      - name: Safe Dependency Install
+        run: |
+          npm config set ignore-scripts true
+          sfw npm ci
